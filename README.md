@@ -50,6 +50,16 @@ flowchart TB
   app2 -.-> sm
   app1 -.-> s3
   app2 -.-> s3
+  subgraph MON["Monitoring and alerts"]
+    cw["CloudWatch alarms: web, app, database"]
+    sns["SNS topic"]
+    mail(["Email alert"])
+  end
+  pub -.-> cw
+  int -.-> cw
+  rds -.-> cw
+  cw --> sns
+  sns --> mail
 ```
 
 Solid arrows are the request path. Dotted arrows are private connections to AWS services, so no NAT gateway is needed.
