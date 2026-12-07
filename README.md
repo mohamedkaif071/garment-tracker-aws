@@ -15,6 +15,26 @@ A three-tier web application on AWS, built entirely with Terraform. It tracks ga
 - CloudWatch alarms that email me through SNS when servers or the database are unhealthy
 
 
+
+
 ## Architecture
 
 ![Architecture diagram](docs/architecture.svg)
+
+
+## What each file does
+
+| File | What it builds |
+|---|---|
+| `main.tf` | AWS provider, VPC, public/app/DB subnets in 2 AZs, internet gateway, public route table |
+| `security.tf` | Security groups for each tier and the rules between them (only your IP reaches the public load balancer) |
+| `private.tf` | Private route table and the S3 gateway endpoint, so private servers need no NAT gateway |
+| `secrets.tf` | Secrets Manager interface endpoint and its security group |
+| `iam.tf` | IAM role and instance profile for the app servers, allowed to read one secret only |
+| `database.tf` | RDS MySQL: private, encrypted, password generated and stored by AWS |
+| `app.tf` | Launch template for the app servers (Apache + PHP) |
+| `index.php.tpl` | The tracker web page, filled in with the database address and secret at deploy time |
+| `app_asg.tf` | Internal load balancer, target group and Auto Scaling group for the app tier |
+| `web.tf` | Public load balancer, Nginx launch template and Auto Scaling group for the web tier |
+| `alerts.tf` | SNS topic, email subscription and 3 CloudWatch alarms |
+| `.github/workflows/check.yml` | GitHub Actions: Terraform fmt check, init and validate on every push |
