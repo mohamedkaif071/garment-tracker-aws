@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<title>Garment Production Tracker - AWS architecture</title>
+<desc>Three-tier AWS architecture in London built with Terraform: public ALB, Nginx web servers, internal ALB, Apache PHP app servers, RDS MySQL, VPC endpoints, IAM, Secrets Manager, CloudWatch alarms and SNS email alerts.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#444"/></marker>
+</defs>
+<rect width="1280" height="800" fill="#ffffff"/>
+<text x="40" y="38" font-size="22" font-weight="bold" fill="#1f2937">Garment Production Tracker on AWS</text>
+<text x="40" y="60" font-size="13" fill="#5F5E5A">3-tier app, London (eu-west-2), 2 Availability Zones, built with Terraform (52 resources)</text>
+
+<rect x="600" y="22" width="180" height="42" rx="8" fill="#F1EFE8" stroke="#888780"/>
+<text x="690" y="40" font-size="14" font-weight="bold" fill="#1f2937" text-anchor="middle">You</text>
+<text x="690" y="56" font-size="12" fill="#444441" text-anchor="middle">your own IP only</text>
+
+<rect x="40" y="120" width="890" height="620" rx="14" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="56" y="140" font-size="14" font-weight="bold" fill="#1f2937">VPC 10.0.0.0/16</text>
+<rect x="425" y="104" width="120" height="24" rx="12" fill="#ffffff" stroke="#5F5E5A"/>
+<text x="485" y="120" font-size="12" fill="#1f2937" text-anchor="middle">Internet gateway</text>
+<text x="280" y="158" font-size="12" fill="#5F5E5A" text-anchor="middle">Availability zone a (eu-west-2a)</text>
+<text x="690" y="158" font-size="12" fill="#5F5E5A" text-anchor="middle">Availability zone b (eu-west-2b)</text>
+
+<rect x="60" y="168" width="850" height="170" rx="10" fill="#E8F1FB" stroke="#85B7EB"/>
+<text x="72" y="186" font-size="12" font-weight="bold" fill="#0C447C">Public subnets 10.0.1.0/24 and 10.0.2.0/24</text>
+<rect x="80" y="198" width="810" height="40" rx="8" fill="#F1EFE8" stroke="#888780"/>
+<text x="485" y="214" font-size="14" font-weight="bold" fill="#1f2937" text-anchor="middle">Public Application Load Balancer</text>
+<text x="485" y="230" font-size="12" fill="#444441" text-anchor="middle">port 80, alb-sg allows your IP only</text>
+<rect x="130" y="262" width="300" height="60" rx="8" fill="#ffffff" stroke="#534AB7"/>
+<text x="280" y="284" font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">Nginx web server</text>
+<text x="280" y="304" font-size="12" fill="#534AB7" text-anchor="middle">web-sg: from public ALB only</text>
+<rect x="540" y="262" width="300" height="60" rx="8" fill="#ffffff" stroke="#534AB7"/>
+<text x="690" y="284" font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">Nginx web server</text>
+<text x="690" y="304" font-size="12" fill="#534AB7" text-anchor="middle">web-sg: from public ALB only</text>
+
+<rect x="60" y="352" width="850" height="248" rx="10" fill="#EAF3DE" stroke="#97C459"/>
+<text x="72" y="370" font-size="12" font-weight="bold" fill="#27500A">Private app subnets (no public IPs)</text>
+<rect x="80" y="382" width="810" height="40" rx="8" fill="#F1EFE8" stroke="#888780"/>
+<text x="485" y="398" font-size="14" font-weight="bold" fill="#1f2937" text-anchor="middle">Internal Application Load Balancer</text>
+<text x="485" y="414" font-size="12" fill="#444441" text-anchor="middle">port 80, internal-alb-sg allows web tier only</text>
+<rect x="130" y="446" width="300" height="60" rx="8" fill="#ffffff" stroke="#534AB7"/>
+<text x="280" y="468" font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">Apache + PHP app server</text>
+<text x="280" y="488" font-size="12" fill="#534AB7" text-anchor="middle">app-sg: from internal ALB only</text>
+<rect x="540" y="446" width="300" height="60" rx="8" fill="#ffffff" stroke="#534AB7"/>
+<text x="690" y="468" font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">Apache + PHP app server</text>
+<text x="690" y="488" font-size="12" fill="#534AB7" text-anchor="middle">app-sg: from internal ALB only</text>
+<rect x="80" y="530" width="250" height="50" rx="8" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="205" y="551" font-size="14" font-weight="bold" fill="#085041" text-anchor="middle">S3 gateway endpoint</text>
+<text x="205" y="568" font-size="12" fill="#0F6E56" text-anchor="middle">package installs, free</text>
+<rect x="640" y="530" width="250" height="50" rx="8" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="765" y="551" font-size="14" font-weight="bold" fill="#085041" text-anchor="middle">Secrets Manager endpoint</text>
+<text x="765" y="568" font-size="12" fill="#0F6E56" text-anchor="middle">DB password, port 443</text>
+
+<rect x="60" y="614" width="850" height="100" rx="10" fill="#EEEDFE" stroke="#AFA9EC"/>
+<text x="72" y="632" font-size="12" font-weight="bold" fill="#3C3489">Private DB subnets 10.0.21.0/24 and 10.0.22.0/24</text>
+<rect x="350" y="646" width="270" height="60" rx="8" fill="#ffffff" stroke="#0F6E56"/>
+<text x="485" y="668" font-size="14" font-weight="bold" fill="#085041" text-anchor="middle">RDS MySQL, encrypted</text>
+<text x="485" y="688" font-size="12" fill="#0F6E56" text-anchor="middle">db-sg: port 3306 from app-sg only</text>
+
+<line x1="690" y1="64" x2="500" y2="104" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="485" y1="128" x2="485" y2="196" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280" y1="238" x2="280" y2="260" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="690" y1="238" x2="690" y2="260" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280" y1="322" x2="280" y2="380" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="690" y1="322" x2="690" y2="380" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="280" y1="422" x2="280" y2="444" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="690" y1="422" x2="690" y2="444" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="410" y1="506" x2="410" y2="644" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="560" y1="506" x2="560" y2="644" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="200" y1="506" x2="200" y2="528" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<line x1="780" y1="506" x2="780" y2="528" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+
+<text x="960" y="160" font-size="14" font-weight="bold" fill="#1f2937">Monitoring and alerts</text>
+<rect x="960" y="174" width="290" height="62" rx="8" fill="#FAEEDA" stroke="#BA7517"/>
+<text x="1105" y="196" font-size="14" font-weight="bold" fill="#633806" text-anchor="middle">CloudWatch alarms (3)</text>
+<text x="1105" y="214" font-size="12" fill="#854F0B" text-anchor="middle">unhealthy web, unhealthy app,</text>
+<text x="1105" y="228" font-size="12" fill="#854F0B" text-anchor="middle">database CPU over 80%</text>
+<rect x="960" y="270" width="290" height="44" rx="8" fill="#FAEEDA" stroke="#BA7517"/>
+<text x="1105" y="290" font-size="14" font-weight="bold" fill="#633806" text-anchor="middle">SNS topic</text>
+<text x="1105" y="306" font-size="12" fill="#854F0B" text-anchor="middle">tracker-alerts</text>
+<rect x="960" y="348" width="290" height="44" rx="22" fill="#F1EFE8" stroke="#888780"/>
+<text x="1105" y="375" font-size="14" font-weight="bold" fill="#1f2937" text-anchor="middle">Email alert to me</text>
+<line x1="1105" y1="236" x2="1105" y2="268" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1105" y1="314" x2="1105" y2="346" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="890" y1="218" x2="958" y2="205" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+
+<text x="960" y="430" font-size="14" font-weight="bold" fill="#1f2937">Identity and secrets</text>
+<rect x="960" y="446" width="290" height="60" rx="8" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="1105" y="468" font-size="14" font-weight="bold" fill="#085041" text-anchor="middle">IAM role (least privilege)</text>
+<text x="1105" y="488" font-size="12" fill="#0F6E56" text-anchor="middle">read one secret only</text>
+<rect x="960" y="530" width="290" height="50" rx="8" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="1105" y="551" font-size="14" font-weight="bold" fill="#085041" text-anchor="middle">Secrets Manager</text>
+<text x="1105" y="568" font-size="12" fill="#0F6E56" text-anchor="middle">DB password, managed by RDS</text>
+<line x1="958" y1="476" x2="842" y2="476" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<line x1="892" y1="555" x2="958" y2="555" stroke="#444" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+
+<text x="40" y="772" font-size="12" fill="#5F5E5A">Solid arrows: request path. Dotted arrows: private access to AWS services, or monitoring. No NAT gateway: VPC endpoints replace it.</text>
+<text x="40" y="790" font-size="12" fill="#5F5E5A">Auto Scaling groups keep 2 web and 2 app servers running and replace any that fail. Sample data only.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0M2IxODMzMS03ZWRlLTQyMWEtYWE3OC0yZWZlYjc3NDRmZjIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKZJGfCtPKr9JTupdd60aMAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiMjFhYTlmNy01MThkLTRhNmQtOWE0My05NjQ2OTk2OWQxZWNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoiP5PcfZ4h2+79wSiP4zNcgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggKIAEHNYLR63/ZBFfr13sKPozsRc7hPlIGX8aZ8KNHLmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaIB1YXosD8AROwuzu4WRefoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIH/PviUCzAP3AZM12CVY9YV81yPa+njyQEslr4EudGeEZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSQwZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjQzYjE4MzMxLTdlZGUtNDIxYS1hYTc4LTJlZmViNzc0NGZmMi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjgzM2RiODA0LTc3N2ItNGYzNi04ZDczLTYxZjQ1MWU4ODY4MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAogAQc1gtHrf9kEV+vXewo+jOxFzuE+UgZfxpnwo0cuaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggjf085yi3Yhpp6+DZ4DBrP+QxV90I3ajR6XR5WsZ0O1CiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggYhg6fgGTO+M5kEaaVHLqs1w6Ci02TG8AZpRHLiqVAzx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCSAIDZt6lY6vRn6fR0eL6fhEzzXM87tWteRaTgqyG1NEw+9PCLgs5XMImnGqalcke3+nXGpfZilEHf8mfGGcWg=</c2pa:manifest></metadata></svg>
