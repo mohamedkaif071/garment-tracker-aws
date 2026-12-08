@@ -1,4 +1,3 @@
-# garment-tracker-aws
 # Garment Production Tracker on AWS
 
 A three-tier web application on AWS, built entirely with Terraform. It tracks garment orders through production stages (Cutting, Stitching, Finishing, Packed, Delivered).
