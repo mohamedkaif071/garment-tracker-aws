@@ -1,0 +1,9 @@
+# Terraform state and local data (can contain secrets)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+crash.log
+
+# Plan files
+*.tfplan
