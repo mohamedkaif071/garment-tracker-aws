@@ -38,3 +38,45 @@ A three-tier web application on AWS, built entirely with Terraform. It tracks ga
 | `web.tf` | Public load balancer, Nginx launch template and Auto Scaling group for the web tier |
 | `alerts.tf` | SNS topic, email subscription and 3 CloudWatch alarms |
 | `.github/workflows/check.yml` | GitHub Actions: Terraform fmt check, init and validate on every push |
+
+
+## CI: Terraform checks on every push
+
+A GitHub Actions workflow (`.github/workflows/check.yml`) runs on every push:
+
+1. `terraform fmt -check` for formatting
+2. `terraform validate` for syntax and references
+3. `terraform plan` against my real AWS account, to preview the changes
+
+**No AWS keys are stored in GitHub.** The workflow logs in with OIDC. GitHub gives each run a short-lived token, and AWS exchanges it for temporary credentials. The IAM role it assumes is read-only (`ReadOnlyAccess`), so CI can look at AWS but cannot change anything. Its trust rule only accepts this repository, from the `main` branch or from pull requests.
+
+The plan uses placeholder values for my IP and email. CI only previews and never runs `apply`, so nothing is created or billed.
+
+**A problem I hit:** the first OIDC login failed with "Not authorized to perform sts:AssumeRoleWithWebIdentity". I added a debug step that printed the token's claims and found that GitHub now includes the account and repository IDs in the `sub` claim. My trust rule expected the plain repo name. I updated the rule to match, and the login worked.
+
+## What I tested
+
+I built the full stack with `terraform apply`, tested it, then destroyed it with `terraform destroy`.
+
+- **The stack builds from code:** 52 resources created in one apply, in eu-west-2.
+- **The site works end to end:** a request from my own IP goes through the public load balancer, an Nginx server, the internal load balancer and an Apache/PHP server to the database.
+- **Data persists:** records saved through the site were still there after the app servers were replaced, because they live in RDS.
+- **Self-healing:** a server was replaced automatically by the Auto Scaling group and the site stayed up.
+- **Alerts reach me:** the SNS email subscription was confirmed, and I received an email from a CloudWatch alarm.
+- **Clean teardown:** after `terraform destroy`, `terraform state list` was empty.
+
+## Known limits
+
+This is a learning project, so I made some cost and scope trade-offs on purpose:
+
+- **The database is single-AZ.** A real production system would use Multi-AZ.
+- **HTTP only.** There is no HTTPS or custom domain yet.
+- **The web servers have public IPs.** They only accept traffic from the load balancer. A more locked-down design would use private subnets behind a NAT gateway, which I avoided to keep costs near zero.
+- **Outbound rules are open.** The security groups allow all outbound traffic.
+- **Access is limited to one IP.** The firewall only allows my own IP address, and a home IP can change, so I had to update it when it did.
+- **The state file is local.** It is not in a remote backend such as S3 with locking.
+- **CI only previews.** It runs fmt, validate and plan, but never applies.
+
+## Cost
+
+The full stack costs about $0.20 to $0.30 per hour while it is running, so I build, test and destroy in one sitting.
