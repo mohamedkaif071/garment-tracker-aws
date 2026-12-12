@@ -24,15 +24,15 @@ resource "aws_lb_listener" "internal" {
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.app.arn
+    target_group_arn = aws_lb_target_group.app_ecs.arn
   }
 }
 
 resource "aws_autoscaling_group" "app" {
   name                = "tracker-app-asg"
-  min_size            = 2
-  max_size            = 2
-  desired_capacity    = 2
+  min_size            = 0
+  max_size            = 0
+  desired_capacity    = 0
   vpc_zone_identifier = [aws_subnet.app_a.id, aws_subnet.app_b.id]
   target_group_arns   = [aws_lb_target_group.app.arn]
   health_check_type   = "ELB"
