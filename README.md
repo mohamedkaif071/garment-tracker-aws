@@ -4,6 +4,8 @@ A three-tier web application on AWS, built entirely with Terraform. It tracks ga
 
 **Region:** London (eu-west-2) · **Infrastructure as code:** Terraform · **CI:** GitHub Actions · **Data:** made-up sample data only
 
+I later built a container version of this project that runs the app tier on ECS Fargate: [garment-tracker-ecs](https://github.com/mohamedkaif071/garment-tracker-ecs). This repository is the original version, with the app tier on EC2 servers.
+
 ## What it shows
 
 - A 3-tier design across 2 Availability Zones: public load balancer, web tier, internal load balancer, app tier, and a database
